@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElectroLab Pastel · Simulador de Cargas, Fuerzas y Campo Eléctrico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ghost-white: #F8F7FF;
+      --antique-white: #FFEEDD;
+      --peach-fuzz: #FFD8BE;
+      --butter-cream: #FFF3C4;
+      --periwinkle: #B8B8FF;
+      --soft-periwinkle: #9381FF;
+      --medium-slate: #7B75C9;
+      --honeydew: #EAF7ED;
+      --light-cyan: #E0FAFF;
+      --frosted-blue: #9FE2EE;
+      --wisteria-blue: #80A4D4;
+
+      --ink-main: #343054;
+      --ink-soft: #5E5982;
+      --ink-muted: #7F7AA3;
+      --border-soft: rgba(147, 129, 255, 0.22);
+      --border-strong: rgba(123, 117, 201, 0.38);
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --shadow-dreamy: 0 10px 30px rgba(123, 117, 201, 0.10);
+      --shadow-pill: 0 4px 14px rgba(147, 129, 255, 0.18);
+
+      --pos-color: #E06D7A;
+      --pos-bg: #FFE6EA;
+      --neg-color: #4B88C4;
+      --neg-bg: #E0FAFF;
+      --field-color: #8468E8;
+      --field-bg: #EFEAFF;
+      --net-color: #3D9970;
+      --net-bg: #EAF7ED;
+      --indiv-color: #D4883A;
+      --indiv-bg: #FFEEDD;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--ink-main);
+      background:
+        radial-gradient(circle at 8% 10%, #FFEEDD 0%, transparent 38%),
+        radial-gradient(circle at 92% 12%, #E0FAFF 0%, transparent 40%),
+        radial-gradient(circle at 85% 88%, #EAF7ED 0%, transparent 42%),
+        radial-gradient(circle at 15% 85%, #EFEAFF 0%, transparent 40%),
+        var(--ghost-white);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    h1, h2, h3, .serif-title {
+      font-family: 'Fraunces', Georgia, serif;
+      letter-spacing: -0.01em;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Navigation Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(248, 247, 255, 0.84);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--soft-periwinkle), var(--wisteria-blue));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: var(--shadow-pill);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.18rem;
+      color: var(--ink-main);
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: rgba(235, 232, 255, 0.65);
+      padding: 5px;
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 8px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--ink-main);
+    }
+
+    .nav-tab.active {
+      background: #FFFFFF;
+      color: var(--medium-slate);
+      box-shadow: 0 3px 10px rgba(123, 117, 201, 0.16);
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .preset-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-right: 2px;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.83rem;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 7px 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      background: #FFFFFF;
+      color: var(--ink-main);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(123, 117, 201, 0.15);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--soft-periwinkle), var(--medium-slate));
+      color: #FFFFFF;
+      border: none;
+      box-shadow: var(--shadow-pill);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.04);
+    }
+
+    .btn-peach {
+      background: var(--antique-white);
+      color: #8C5327;
+      border-color: var(--peach-fuzz);
+    }
+
+    .btn-cyan {
+      background: var(--light-cyan);
+      color: #2B6A84;
+      border-color: var(--frosted-blue);
+    }
+
+    .btn-mint {
+      background: var(--honeydew);
+      color: #2E6F4E;
+      border-color: #BCE3C6;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 10px;
+    }
+
+    .btn-danger-soft {
+      background: #FFF0F2;
+      color: #B84757;
+      border-color: #FAD1D7;
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      border-radius: 9px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1400px;
+      margin: 22px auto 48px;
+      padding: 0 22px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Layout */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 410px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow-dreamy);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border-soft);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      color: var(--ink-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-tag {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--field-bg);
+      color: var(--medium-slate);
+    }
+
+    /* Alert Banner */
+    .alert-box {
+      display: none;
+      background: #FFF1F3;
+      border: 1px solid #F7C2CA;
+      color: #9E3344;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .alert-box.show {
+      display: flex;
+    }
+
+    /* Form Controls */
+    .control-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-group label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    select, input[type="number"], input[type="text"] {
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--ink-main);
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 7px 10px;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--soft-periwinkle);
+      box-shadow: 0 0 0 3px rgba(147, 129, 255, 0.16);
+    }
+
+    /* Items List (Charges & Field Points) */
+    .entity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .entity-item {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+      transition: border-color 0.15s;
+    }
+
+    .entity-item.target-highlight {
+      border: 1.5px solid var(--soft-periwinkle);
+      background: linear-gradient(90deg, rgba(184, 184, 255, 0.14), #FFFFFF);
+    }
+
+    .badge-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    .badge-pos { background: var(--pos-bg); color: var(--pos-color); border: 1.5px solid #F2B5BD; }
+    .badge-neg { background: var(--neg-bg); color: var(--neg-color); border: 1.5px solid #AAD9EC; }
+    .badge-zero { background: #F0EFF8; color: var(--ink-muted); border: 1.5px solid #D5D2EB; }
+    .badge-pt { background: var(--field-bg); color: var(--field-color); border: 1.5px solid #CFC3FF; }
+
+    .entity-inputs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .entity-inputs.mode-1d {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .mini-field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mini-field span {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .mini-field input {
+      padding: 5px 7px;
+      font-size: 0.81rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Canvas Stage */
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #FFFFFF;
+      color: var(--ink-soft);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+
+    .toggle-chip input {
+      accent-color: var(--soft-periwinkle);
+      cursor: pointer;
+    }
+
+    .toggle-chip.checked {
+      background: #F2EFFF;
+      border-color: var(--periwinkle);
+      color: var(--medium-slate);
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFDF7;
+      box-shadow: inset 0 2px 10px rgba(123, 117, 201, 0.06);
+    }
+
+    canvas#simCanvas {
+      display: block;
+      width: 100%;
+      height: 490px;
+      cursor: grab;
+    }
+
+    canvas#simCanvas:active {
+      cursor: grabbing;
+    }
+
+    .canvas-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: linear-gradient(90deg, var(--butter-cream), var(--antique-white), #EFEAFF);
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      font-size: 0.79rem;
+      font-weight: 600;
+    }
+
+    .heatmap-legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-gradient {
+      width: 130px;
+      height: 11px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FFF7CC 0%, #FFE4A3 30%, #FFD0BE 58%, #C5BEFF 82%, #8F7BFF 100%);
+      border: 1px solid rgba(123, 117, 201, 0.35);
+    }
+
+    .legend-symbols {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .sym-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Results & Summary KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      border-radius: 16px;
+      padding: 13px 15px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .kpi-card.net { background: linear-gradient(135deg, #EAF7ED, #F7FCF8); border-color: #BFE5C9; }
+    .kpi-card.comp { background: linear-gradient(135deg, #FFEEDD, #FFF9F2); border-color: #FAD3B4; }
+    .kpi-card.verify { background: linear-gradient(135deg, #E0FAFF, #F4FCFF); border-color: #B4E5F2; }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.04rem;
+      font-weight: 600;
+      color: var(--ink-main);
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      background: #FFFFFF;
+      margin-bottom: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+
+    th {
+      background: #F3F0FF;
+      color: var(--ink-main);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(147, 129, 255, 0.12);
+      color: var(--ink-main);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.summary-row td {
+      background: #F8F7FF;
+      font-weight: 700;
+      color: var(--medium-slate);
+    }
+
+    .tag-rep {
+      background: #FFE8EC;
+      color: #B54454;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .tag-att {
+      background: #E0FAFF;
+      color: #2B6D8A;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    /* Clean HTML Math Typography */
+    .vec {
+      position: relative;
+      display: inline-block;
+      font-style: italic;
+      font-weight: 700;
+      padding-top: 4px;
+    }
+
+    .vec::before {
+      content: "→";
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-style: normal;
+      font-size: 0.72em;
+      line-height: 1;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      font-size: 0.92em;
+    }
+
+    .frac .num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 5px 2px;
+    }
+
+    .frac .den {
+      padding: 2px 5px 0;
+    }
+
+    .eq-box {
+      background: linear-gradient(135deg, #F8F7FF, #FFF9F0);
+      border: 1px solid var(--border-soft);
+      border-left: 4px solid var(--soft-periwinkle);
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin: 10px 0;
+      font-size: 0.96rem;
+      color: var(--ink-main);
+      overflow-x: auto;
+    }
+
+    /* Educational & Cases Grid */
+    .edu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .case-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow-dreamy);
+      margin-bottom: 20px;
+    }
+
+    .case-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border-soft);
+    }
+
+    .step-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.91rem;
+    }
+
+    .svg-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .sign-btns {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>ElectroLab Pastel</h1>
+          <span>Simulador de Cargas Eléctricas, Fuerzas y Campo Eléctrico</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Navegación principal">
+        <button class="nav-tab active" data-tab="simulador">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M19.1 4.9l-2.8 2.8M7.7 16.3l-2.8 2.8"/></svg>
+          Simulador
+        </button>
+        <button class="nav-tab" data-tab="teoria">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Explicación del Tema
+        </button>
+        <button class="nav-tab" data-tab="casos">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>
+          Casos de Prueba
+        </button>
+        <button class="nav-tab" data-tab="guia">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          Guía y Unidades
+        </button>
+      </nav>
+
+      <div class="preset-bar">
+        <span class="preset-label">Cargar preset:</span>
+        <button class="btn btn-peach btn-sm" onclick="loadPreset(1)">Caso 1 (1D)</button>
+        <button class="btn btn-cyan btn-sm" onclick="loadPreset(2)">Caso 2 (2D)</button>
+        <button class="btn btn-mint btn-sm" onclick="loadPreset(3)">Caso 3 (Campo)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- TAB 1: SIMULADOR INTERACTIVO -->
+    <section id="tab-simulador" class="tab-panel active">
+      <div id="validationAlert" class="alert-box" role="alert">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="validationMsg">Mensaje de validación</span>
+      </div>
+
+      <div class="sim-grid">
+        <!-- Left Configuration Column -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9381FF" stroke-width="2.2"><path d="M12 2L14 9L21 12L14 15L12 22L10 15L3 12L10 9L12 2Z"/></svg>
+                Configuración del Sistema
+              </h2>
+              <span class="pill-tag">k = 8.99 × 10⁹ N·m²/C²</span>
+            </div>
+
+            <div class="control-row">
+              <div class="field-group">
+                <label for="dimSelect">Dimensión espacial</label>
+                <select id="dimSelect" onchange="changeDimension()">
+                  <option value="2D" selected>2D (Plano cartesiano xy)</option>
+                  <option value="1D">1D (Eje horizontal x)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="targetChargeSelect">Carga objetivo (fuerza)</label>
+                <select id="targetChargeSelect" onchange="recalculate()"></select>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="field-group">
+                <label for="chargeUnitSelect">Unidad de carga (q)</label>
+                <select id="chargeUnitSelect" onchange="recalculate()">
+                  <option value="1">Coulombs (C)</option>
+                  <option value="1e-3">Milicoulombs (mC)</option>
+                  <option value="1e-6" selected>Microcoulombs (μC)</option>
+                  <option value="1e-9">Nanocoulombs (nC)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="distUnitSelect">Unidad de posición (x, y)</label>
+                <select id="distUnitSelect" onchange="recalculate()">
+                  <option value="1" selected>Metros (m)</option>
+                  <option value="1e-2">Centímetros (cm)</option>
+                  <option value="1e-3">Milímetros (mm)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charges Card -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#E06D7A" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                Cargas Eléctricas Puntuales
+              </h2>
+              <button class="btn btn-primary btn-sm" onclick="addCharge()">+ Agregar carga</button>
+            </div>
+            <div id="chargesList" class="entity-list"></div>
+          </div>
+
+          <!-- Field Points Card -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8468E8" stroke-width="2.2"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
+                Puntos de Campo Eléctrico
+              </h2>
+              <button class="btn btn-cyan btn-sm" onclick="addFieldPoint()">+ Agregar punto</button>
+            </div>
+            <div id="pointsList" class="entity-list"></div>
+          </div>
+        </div>
+
+        <!-- Right Visualization & Results Column -->
+        <div>
+          <div class="card">
+            <div class="canvas-toolbar">
+              <div class="toggle-group">
+                <label class="toggle-chip checked" id="chipHeatmap">
+                  <input type="checkbox" id="toggleHeatmap" checked onchange="syncChips(); drawScene()">
+                  Mapa de temperatura
+                </label>
+                <label class="toggle-chip checked" id="chipFieldLines">
+                  <input type="checkbox" id="toggleFieldLines" checked onchange="syncChips(); drawScene()">
+                  Líneas de campo
+                </label>
+                <label class="toggle-chip checked" id="chipForces">
+                  <input type="checkbox" id="toggleForces" checked onchange="syncChips(); drawScene()">
+                  Vectores de fuerza
+                </label>
+                <label class="toggle-chip checked" id="chipPointVectors">
+                  <input type="checkbox" id="togglePointVectors" checked onchange="syncChips(); drawScene()">
+                  Campo en puntos P
+                </label>
+                <label class="toggle-chip" id="chipGridVectors">
+                  <input type="checkbox" id="toggleGridVectors" onchange="syncChips(); drawScene()">
+                  Malla vectorial
+                </label>
+              </div>
+
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-sm" onclick="resetView()">Centrar vista</button>
+                <button class="btn btn-primary btn-sm" onclick="exportPNG()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Exportar PNG
+                </button>
+              </div>
+            </div>
+
+            <div class="canvas-wrapper">
+              <canvas id="simCanvas" width="900" height="490"></canvas>
+            </div>
+
+            <div class="canvas-footer">
+              <div class="heatmap-legend">
+                <span>Intensidad |E|:</span>
+                <span>Baja</span>
+                <div class="legend-gradient" title="Degradado de temperatura amarillito a morado"></div>
+                <span>Alta</span>
+              </div>
+              <div class="legend-symbols">
+                <span class="sym-item"><i class="dot" style="background:#E06D7A"></i> q &gt; 0</span>
+                <span class="sym-item"><i class="dot" style="background:#4B88C4"></i> q &lt; 0</span>
+                <span class="sym-item"><i class="dot" style="background:#8468E8"></i> Punto P<sub>k</sub></span>
+                <span class="sym-item"><i class="dot" style="background:#D4883A"></i> <span class="vec">F</span><sub>i</sub></span>
+                <span class="sym-item"><i class="dot" style="background:#3D9970"></i> <span class="vec">F</span><sub>neta</sub></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results Dashboard Card -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3D9970" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                Resultados Vectoriales y Superposición
+              </h2>
+              <span class="pill-tag" id="targetSummaryTag">Carga objetivo: q₁</span>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-card net">
+                <div class="kpi-label">Magnitud de Fuerza Neta |<span class="vec">F</span><sub>neta</sub>|</div>
+                <div class="kpi-val" id="kpiFmag">0.00 N</div>
+                <div class="kpi-sub" id="kpiFdir">Dirección: —</div>
+              </div>
+              <div class="kpi-card comp">
+                <div class="kpi-label">Componentes Cartesianas</div>
+                <div class="kpi-val" id="kpiFcomp">Fx = 0.00 N · Fy = 0.00 N</div>
+                <div class="kpi-sub" id="kpiSense">Sentido resultante</div>
+              </div>
+              <div class="kpi-card verify">
+                <div class="kpi-label">Verificación <span class="vec">F</span><sub>neta</sub> = q<sub>obj</sub> · <span class="vec">E</span><sub>ext</sub></div>
+                <div class="kpi-val" id="kpiVerify">0.00 N</div>
+                <div class="kpi-sub" id="kpiEext">Campo externo en objetivo</div>
+              </div>
+            </div>
+
+            <h3 style="font-size:0.95rem; margin: 12px 0 8px;">1. Fuerzas Individuales sobre la Carga Elegida</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Carga fuente</th>
+                    <th>Interacción</th>
+                    <th>Distancia r (m)</th>
+                    <th>Magnitud |F<sub>i</sub>| (N)</th>
+                    <th id="thFx">Componente F<sub>x</sub> (N)</th>
+                    <th id="thFy">Componente F<sub>y</sub> (N)</th>
+                  </tr>
+                </thead>
+                <tbody id="forcesTableBody"></tbody>
+              </table>
+            </div>
+
+            <h3 style="font-size:0.95rem; margin: 14px 0 8px;">2. Campo Eléctrico Total en los Puntos Evaluados</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Punto</th>
+                    <th>Posición (m)</th>
+                    <th>Magnitud |E| (N/C)</th>
+                    <th id="thEx">Componente E<sub>x</sub> (N/C)</th>
+                    <th id="thEy">Componente E<sub>y</sub> (N/C)</th>
+                    <th>Dirección / Sentido</th>
+                  </tr>
+                </thead>
+                <tbody id="fieldsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EXPLICACIÓN DEL TEMA -->
+    <section id="tab-teoria" class="tab-panel">
+      <div class="edu-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">1. Ley de Coulomb e Interacción de Signos</h2>
+            <span class="pill-tag">Fuerza Electrostática</span>
+          </div>
+          <p style="font-size:0.91rem; color:var(--ink-soft);">
+            La magnitud de la fuerza eléctrica entre dos cargas puntuales en reposo es directamente proporcional al producto de sus magnitudes e inversamente proporcional al cuadrado de la distancia <em>r</em> que las separa:
+          </p>
+          <div class="eq-box">
+            <em>F</em> = <em>k</em> ·
+            <span class="frac">
+              <span class="num">|<em>q</em><sub>1</sub> · <em>q</em><sub>2</sub>|</span>
+              <span class="den"><em>r</em><sup>2</sup></span>
+            </span>
+            &nbsp;&nbsp;con&nbsp;&nbsp; <em>k</em> = 8.99 × 10<sup>9</sup> N·m<sup>2</sup>/C<sup>2</sup>
+          </div>
+          <p style="font-size:0.88rem; color:var(--ink-soft);">
+            Prueba cómo cambia la dirección de la fuerza según el signo de las cargas:
+          </p>
+          <div class="svg-box">
+            <div class="sign-btns">
+              <button class="btn btn-peach btn-sm" onclick="setSignDemo('++')">Positiva + Positiva (+ / +)</button>
+              <button class="btn btn-cyan btn-sm" onclick="setSignDemo('--')">Negativa + Negativa (− / −)</button>
+              <button class="btn btn-mint btn-sm" onclick="setSignDemo('+-')">Opuestas (+ / −)</button>
+            </div>
+            <svg id="signDemoSvg" width="100%" height="125" viewBox="0 0 420 125"></svg>
+            <p id="signDemoCaption" style="font-size:0.82rem; font-weight:700; color:var(--medium-slate); margin-top:4px;"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">2. Principio de Superposición Vectorial</h2>
+            <span class="pill-tag">Suma de Vectores</span>
+          </div>
+          <p style="font-size:0.91rem; color:var(--ink-soft);">
+            Cuando existen <em>N</em> cargas en el espacio, cada par interactúa de manera independiente. La fuerza neta sobre una carga objetivo <em>q</em><sub>0</sub> es la suma vectorial de todas las fuerzas individuales:
+          </p>
+          <div class="eq-box">
+            <span class="vec">F</span><sub>neta</sub> = <span class="vec">F</span><sub>1</sub> + <span class="vec">F</span><sub>2</sub> + … + <span class="vec">F</span><sub>N</sub> = ∑ <span class="vec">F</span><sub>i</sub>
+          </div>
+          <p style="font-size:0.89rem; color:var(--ink-soft);">
+            En dos dimensiones, cada vector se proyecta mediante el ángulo <em>θ</em><sub>i</sub> respecto al eje +<em>x</em>:
+          </p>
+          <div class="eq-box">
+            <em>F</em><sub>neta,x</sub> = ∑ <em>F</em><sub>i</sub> cos(<em>θ</em><sub>i</sub>) &nbsp;&nbsp;|&nbsp;&nbsp;
+            <em>F</em><sub>neta,y</sub> = ∑ <em>F</em><sub>i</sub> sen(<em>θ</em><sub>i</sub>)<br>
+            |<span class="vec">F</span><sub>neta</sub>| = √(<em>F</em><sub>neta,x</sub><sup>2</sup> + <em>F</em><sub>neta,y</sub><sup>2</sup>) &nbsp;&nbsp;|&nbsp;&nbsp;
+            <em>θ</em> = atan2(<em>F</em><sub>neta,y</sub>, <em>F</em><sub>neta,x</sub>)
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">3. Campo Eléctrico y Decaimiento 1/r²</h2>
+            <span class="pill-tag">Propiedad del Espacio</span>
+          </div>
+          <p style="font-size:0.91rem; color:var(--ink-soft);">
+            El campo eléctrico <span class="vec">E</span> representa la fuerza por unidad de carga positiva de prueba colocada en un punto <em>P</em>(<em>x</em>, <em>y</em>):
+          </p>
+          <div class="eq-box">
+            <span class="vec">E</span> =
+            <span class="frac">
+              <span class="num"><span class="vec">F</span></span>
+              <span class="den"><em>q</em><sub>0</sub></span>
+            </span>
+            &nbsp;&nbsp;⇒&nbsp;&nbsp;
+            <em>E</em> = <em>k</em> ·
+            <span class="frac">
+              <span class="num">|<em>q</em>|</span>
+              <span class="den"><em>r</em><sup>2</sup></span>
+            </span>
+          </div>
+          <div class="svg-box">
+            <svg width="100%" height="135" viewBox="0 0 420 135">
+              <line x1="45" y1="110" x2="395" y2="110" stroke="#7F7AA3" stroke-width="1.5"/>
+              <line x1="45" y1="15" x2="45" y2="110" stroke="#7F7AA3" stroke-width="1.5"/>
+              <path d="M 62 22 Q 110 85, 385 105" fill="none" stroke="#9381FF" stroke-width="3"/>
+              <circle cx="88" cy="54" r="4.5" fill="#E06D7A"/>
+              <circle cx="150" cy="87" r="4.5" fill="#80A4D4"/>
+              <circle cx="240" cy="99" r="4.5" fill="#3D9970"/>
+              <text x="96" y="51" font-size="11" fill="#343054" font-family="Quicksand" font-weight="700">r = 1 m → E₀</text>
+              <text x="158" y="82" font-size="11" fill="#343054" font-family="Quicksand" font-weight="700">r = 2 m → E₀ / 4</text>
+              <text x="248" y="94" font-size="11" fill="#343054" font-family="Quicksand" font-weight="700">r = 3 m → E₀ / 9</text>
+              <text x="345" y="125" font-size="11" fill="#5E5982" font-family="Quicksand" font-weight="700">Distancia r</text>
+              <text x="12" y="25" font-size="11" fill="#5E5982" font-family="Quicksand" font-weight="700">|E|</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">4. Líneas de Campo y Alcance del Modelo</h2>
+            <span class="pill-tag">Interpretación Física</span>
+          </div>
+          <ul class="step-list" style="color:var(--ink-soft);">
+            <li><strong>Cargas positivas (+):</strong> Actúan como fuentes; las líneas de campo emergen radialmente hacia afuera.</li>
+            <li><strong>Cargas negativas (−):</strong> Actúan como sumideros; las líneas de campo convergen radialmente hacia adentro.</li>
+            <li><strong>Densidad de líneas:</strong> Donde las líneas están más juntas (tonos morados en el mapa de temperatura), la intensidad |<span class="vec">E</span>| es mayor.</li>
+            <li><strong>Limitaciones del modelo puntual:</strong> Supone cargas sin volumen físico (evitando <em>r</em> = 0 donde <em>E</em> → ∞), en vacío ideal (ε<sub>r</sub> ≈ 1) y en régimen electrostático (sin efectos magnéticos ni radiación).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CASOS DE PRUEBA (1, 2 Y 3) -->
+    <section id="tab-casos" class="tab-panel">
+
+      <!-- CASO 1 -->
+      <article class="case-card">
+        <div class="case-header">
+          <div>
+            <span class="pill-tag" style="background:var(--antique-white); color:#8C5327;">Caso de Prueba 1 · Una Dimensión (1D)</span>
+            <h2 style="font-size:1.18rem; margin-top:4px;">Sistema Colineal de Tres Cargas sobre el Eje <em>x</em></h2>
+          </div>
+          <button class="btn btn-primary" onclick="loadPresetAndGo(1)">Cargar Caso 1 en el Simulador</button>
+        </div>
+        <p style="font-size:0.91rem; color:var(--ink-soft); margin-bottom:10px;">
+          <strong>Datos de entrada:</strong> Tres cargas sobre el eje <em>x</em> (<em>y</em> = 0 m):
+          <em>q</em><sub>1</sub> = +4.0 μC en <em>x</em><sub>1</sub> = 0.0 m,
+          <em>q</em><sub>2</sub> = −6.0 μC en <em>x</em><sub>2</sub> = 2.0 m (carga objetivo), y
+          <em>q</em><sub>3</sub> = +3.0 μC en <em>x</em><sub>3</sub> = 5.0 m.
+        </p>
+        <div class="eq-box">
+          <strong>Cálculo manual sobre <em>q</em><sub>2</sub> = −6.0 × 10<sup>−6</sup> C:</strong><br>
+          • Interacción con <em>q</em><sub>1</sub> (+4.0 μC, <em>r</em><sub>12</sub> = 2.0 m): signos opuestos ⇒ atracción hacia <em>q</em><sub>1</sub> (sentido <strong>−<em>x</em></strong>):<br>
+          &nbsp;&nbsp;<em>F</em><sub>1→2</sub> = (8.99 × 10<sup>9</sup>)(4.0 × 10<sup>−6</sup>)(6.0 × 10<sup>−6</sup>) / (2.0)<sup>2</sup> = 0.21576 / 4.0 = <strong>0.05394 N</strong> ⇒ <em>F</em><sub>1x</sub> = <strong>−0.05394 N</strong><br>
+          • Interacción con <em>q</em><sub>3</sub> (+3.0 μC, <em>r</em><sub>32</sub> = 3.0 m): signos opuestos ⇒ atracción hacia <em>q</em><sub>3</sub> (sentido <strong>+<em>x</em></strong>):<br>
+          &nbsp;&nbsp;<em>F</em><sub>3→2</sub> = (8.99 × 10<sup>9</sup>)(3.0 × 10<sup>−6</sup>)(6.0 × 10<sup>−6</sup>) / (3.0)<sup>2</sup> = 0.16182 / 9.0 = <strong>0.01798 N</strong> ⇒ <em>F</em><sub>3x</sub> = <strong>+0.01798 N</strong><br>
+          • <strong>Fuerza neta resultante:</strong> <em>F</em><sub>neta,x</sub> = −0.05394 + 0.01798 = <strong>−0.03596 N</strong> (magnitud <strong>0.0360 N</strong>, sentido hacia la izquierda <strong>−<em>x</em></strong>).
+        </div>
+        <p style="font-size:0.89rem; color:var(--ink-soft);">
+          <strong>Interpretación física:</strong> Aunque ambas cargas laterales atraen a <em>q</em><sub>2</sub>, la atracción hacia <em>q</em><sub>1</sub> domina porque tiene mayor magnitud y se encuentra más cerca (<em>r</em> = 2.0 m frente a 3.0 m), produciendo un desplazamiento neto hacia la izquierda.
+        </p>
+      </article>
+
+      <!-- CASO 2 -->
+      <article class="case-card">
+        <div class="case-header">
+          <div>
+            <span class="pill-tag" style="background:var(--light-cyan); color:#2B6A84;">Caso de Prueba 2 · Dos Dimensiones (2D)</span>
+            <h2 style="font-size:1.18rem; margin-top:4px;">Configuración Triangular en el Plano Cartesiano <em>xy</em></h2>
+          </div>
+          <button class="btn btn-primary" onclick="loadPresetAndGo(2)">Cargar Caso 2 en el Simulador</button>
+        </div>
+        <p style="font-size:0.91rem; color:var(--ink-soft); margin-bottom:10px;">
+          <strong>Datos de entrada:</strong>
+          <em>q</em><sub>1</sub> = +5.0 μC en (0.0 m, 0.0 m),
+          <em>q</em><sub>2</sub> = −4.0 μC en (3.0 m, 0.0 m), y
+          <em>q</em><sub>3</sub> = +2.0 μC en (0.0 m, 4.0 m) (carga objetivo).
+        </p>
+        <div class="eq-box">
+          <strong>Cálculo manual sobre <em>q</em><sub>3</sub> = +2.0 × 10<sup>−6</sup> C:</strong><br>
+          • Fuerza de <em>q</em><sub>1</sub> (+5.0 μC) a distancia <em>r</em><sub>13</sub> = 4.0 m (repulsiva, dirección +<em>y</em>, 90°):<br>
+          &nbsp;&nbsp;<em>F</em><sub>1→3</sub> = (8.99 × 10<sup>9</sup>)(5.0 × 10<sup>−6</sup>)(2.0 × 10<sup>−6</sup>) / 4.0<sup>2</sup> = <strong>0.005619 N</strong> ⇒ (<em>F</em><sub>1x</sub> = 0 N, <em>F</em><sub>1y</sub> = +0.005619 N)<br>
+          • Fuerza de <em>q</em><sub>2</sub> (−4.0 μC) a distancia <em>r</em><sub>23</sub> = √(3<sup>2</sup> + 4<sup>2</sup>) = 5.0 m (atractiva hacia (3, 0), cos <em>θ</em> = 3/5, sen <em>θ</em> = −4/5):<br>
+          &nbsp;&nbsp;<em>F</em><sub>2→3</sub> = (8.99 × 10<sup>9</sup>)(4.0 × 10<sup>−6</sup>)(2.0 × 10<sup>−6</sup>) / 5.0<sup>2</sup> = <strong>0.002877 N</strong><br>
+          &nbsp;&nbsp;<em>F</em><sub>2x</sub> = 0.002877 × (0.6) = <strong>+0.001726 N</strong> &nbsp;|&nbsp; <em>F</em><sub>2y</sub> = 0.002877 × (−0.8) = <strong>−0.002301 N</strong><br>
+          • <strong>Fuerza neta:</strong> <em>F</em><sub>neta,x</sub> = <strong>+0.001726 N</strong>, <em>F</em><sub>neta,y</sub> = 0.005619 − 0.002301 = <strong>+0.003318 N</strong><br>
+          &nbsp;&nbsp;|<span class="vec">F</span><sub>neta</sub>| = √(0.001726<sup>2</sup> + 0.003318<sup>2</sup>) = <strong>0.003740 N</strong> &nbsp;|&nbsp; Dirección <em>θ</em> = atan2(0.003318, 0.001726) = <strong>62.5°</strong>.
+        </div>
+        <p style="font-size:0.89rem; color:var(--ink-soft);">
+          <strong>Interpretación física:</strong> La repulsión vertical de <em>q</em><sub>1</sub> supera la componente vertical atractiva de <em>q</em><sub>2</sub>, mientras que <em>q</em><sub>2</sub> aporta un jalón horizontal hacia +<em>x</em>; el vector resultante apunta hacia el primer cuadrante a 62.5°.
+        </p>
+      </article>
+
+      <!-- CASO 3 -->
+      <article class="case-card">
+        <div class="case-header">
+          <div>
+            <span class="pill-tag" style="background:var(--honeydew); color:#2E6F4E;">Caso de Prueba 3 · Campo Eléctrico en 3 Puntos</span>
+            <h2 style="font-size:1.18rem; margin-top:4px;">Dipolo Eléctrico y Evaluación en <em>P</em><sub>1</sub>, <em>P</em><sub>2</sub> y <em>P</em><sub>3</sub></h2>
+          </div>
+          <button class="btn btn-primary" onclick="loadPresetAndGo(3)">Cargar Caso 3 en el Simulador</button>
+        </div>
+        <p style="font-size:0.91rem; color:var(--ink-soft); margin-bottom:10px;">
+          <strong>Datos de entrada:</strong>
+          <em>q</em><sub>1</sub> = +4.0 μC en (−2.0 m, 0.0 m) y
+          <em>q</em><sub>2</sub> = −4.0 μC en (+2.0 m, 0.0 m) (más <em>q</em><sub>3</sub> = +1.0 μC en (0.0 m, 3.0 m) para cumplir el mínimo de 3 cargas en 2D). Evaluamos en <em>P</em><sub>1</sub>(0, 0), <em>P</em><sub>2</sub>(0, 1.5) y <em>P</em><sub>3</sub>(4, 0).
+        </p>
+        <div class="eq-box">
+          <strong>Cálculo manual en el centro del dipolo <em>P</em><sub>1</sub>(0.0 m, 0.0 m):</strong><br>
+          • Contribución de <em>q</em><sub>1</sub> (<em>r</em> = 2.0 m, hacia +<em>x</em>): <em>E</em><sub>1x</sub> = (8.99 × 10<sup>9</sup>)(4.0 × 10<sup>−6</sup>) / 2.0<sup>2</sup> = <strong>+8990.0 N/C</strong><br>
+          • Contribución de <em>q</em><sub>2</sub> (<em>r</em> = 2.0 m, atrae hacia +<em>x</em>): <em>E</em><sub>2x</sub> = (8.99 × 10<sup>9</sup>)(4.0 × 10<sup>−6</sup>) / 2.0<sup>2</sup> = <strong>+8990.0 N/C</strong><br>
+          • Contribución de <em>q</em><sub>3</sub> (+1.0 μC en (0, 3.0 m), hacia −<em>y</em>): <em>E</em><sub>3y</sub> = −(8.99 × 10<sup>9</sup>)(1.0 × 10<sup>−6</sup>) / 3.0<sup>2</sup> = <strong>−998.9 N/C</strong><br>
+          • <strong>Campo total en <em>P</em><sub>1</sub>:</strong> <em>E</em><sub>x</sub> = <strong>+17,980.0 N/C</strong>, <em>E</em><sub>y</sub> = <strong>−998.9 N/C</strong>, |<span class="vec">E</span>| = <strong>18,007.7 N/C</strong> (<em>θ</em> = −3.18°).
+        </div>
+        <p style="font-size:0.89rem; color:var(--ink-soft);">
+          <strong>Interpretación física:</strong> En la región intermedia entre cargas opuestas las contribuciones horizontales no se cancelan sino que se suman constructivamente apuntando de la carga positiva hacia la negativa.
+        </p>
+      </article>
+    </section>
+
+    <!-- TAB 4: GUÍA DE USO Y UNIDADES -->
+    <section id="tab-guia" class="tab-panel">
+      <div class="edu-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Cómo Utilizar el Simulador</h2>
+            <span class="pill-tag">Paso a Paso</span>
+          </div>
+          <ol class="step-list" style="color:var(--ink-soft);">
+            <li><strong>Selecciona la dimensión y unidades:</strong> Elige entre <strong>1D</strong> (mínimo 2 cargas) o <strong>2D</strong> (mínimo 3 cargas) y define los prefijos de carga y posición.</li>
+            <li><strong>Configura cargas y puntos:</strong> Ingresa los valores con signo (+ o −) y sus coordenadas, o arrastra directamente las esferas y puntos <em>P</em><sub>k</sub> sobre el plano cartesiano con el ratón.</li>
+            <li><strong>Elige la carga objetivo:</strong> Selecciona sobre qué carga deseas conocer las fuerzas individuales y la fuerza neta resultante.</li>
+            <li><strong>Analiza y exporta:</strong> Activa o desactiva el mapa de temperatura amarillito-morado, las líneas de campo o la malla vectorial, y presiona <strong>Exportar PNG</strong> para guardar la gráfica en tu reporte.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Tabla de Unidades y Factores al SI</h2>
+            <span class="pill-tag">Conversión Automática</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Magnitud</th>
+                  <th>Unidad seleccionada</th>
+                  <th>Símbolo</th>
+                  <th>Factor de conversión al SI</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Carga eléctrica</td>
+                  <td>Coulomb</td>
+                  <td>C</td>
+                  <td class="mono">× 1 (unidad base SI)</td>
+                </tr>
+                <tr>
+                  <td>Carga eléctrica</td>
+                  <td>Milicoulomb</td>
+                  <td>mC</td>
+                  <td class="mono">× 10⁻³ C</td>
+                </tr>
+                <tr>
+                  <td>Carga eléctrica</td>
+                  <td>Microcoulomb</td>
+                  <td>μC</td>
+                  <td class="mono">× 10⁻⁶ C</td>
+                </tr>
+                <tr>
+                  <td>Carga eléctrica</td>
+                  <td>Nanocoulomb</td>
+                  <td>nC</td>
+                  <td class="mono">× 10⁻⁹ C</td>
+                </tr>
+                <tr>
+                  <td>Posición / Distancia</td>
+                  <td>Metro</td>
+                  <td>m</td>
+                  <td class="mono">× 1 (unidad base SI)</td>
+                </tr>
+                <tr>
+                  <td>Posición / Distancia</td>
+                  <td>Centímetro</td>
+                  <td>cm</td>
+                  <td class="mono">× 10⁻² m</td>
+                </tr>
+                <tr>
+                  <td>Posición / Distancia</td>
+                  <td>Milímetro</td>
+                  <td>mm</td>
+                  <td class="mono">× 10⁻³ m</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:0.84rem; color:var(--ink-muted);">
+            Todos los cálculos internos de Coulomb y superposición se ejecutan estrictamente en unidades coherentes del Sistema Internacional (<strong>N</strong> para fuerza y <strong>N/C</strong> para campo eléctrico).
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const K_COULOMB = 8.99e9;
+
+    // Application State
+    let state = {
+      dimension: '2D',
+      targetIndex: 2,
+      charges: [
+        { id: 1, q: 5.0, x: 0.0, y: 0.0 },
+        { id: 2, q: -4.0, x: 3.0, y: 0.0 },
+        { id: 3, q: 2.0, x: 0.0, y: 4.0 }
+      ],
+      points: [
+        { id: 1, x: 1.5, y: 2.0 },
+        { id: 2, x: 3.0, y: 4.0 },
+        { id: 3, x: -1.5, y: 1.5 }
+      ],
+      view: {
+        scale: 56, // pixels per meter
+        offsetX: 0,
+        offsetY: 0
+      },
+      dragging: null
+    };
+
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Tab Navigation
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'simulador') {
+          resizeCanvas();
+          drawScene();
+        }
+      });
+    });
+
+    function syncChips() {
+      const pairs = [
+        ['toggleHeatmap', 'chipHeatmap'],
+        ['toggleFieldLines', 'chipFieldLines'],
+        ['toggleForces', 'chipForces'],
+        ['togglePointVectors', 'chipPointVectors'],
+        ['toggleGridVectors', 'chipGridVectors']
+      ];
+      pairs.forEach(([chkId, chipId]) => {
+        const checked = document.getElementById(chkId).checked;
+        document.getElementById(chipId).classList.toggle('checked', checked);
+      });
+    }
+
+    function showValidation(msg) {
+      const box = document.getElementById('validationAlert');
+      if (!msg) {
+        box.classList.remove('show');
+        return;
+      }
+      document.getElementById('validationMsg').textContent = msg;
+      box.classList.add('show');
+    }
+
+    function getUnitFactors() {
+      const qFactor = parseFloat(document.getElementById('chargeUnitSelect').value);
+      const dFactor = parseFloat(document.getElementById('distUnitSelect').value);
+      const qLabel = document.getElementById('chargeUnitSelect').selectedOptions[0].text.match(/\(([^)]+)\)/)[1];
+      const dLabel = document.getElementById('distUnitSelect').selectedOptions[0].text.match(/\(([^)]+)\)/)[1];
+      return { qFactor, dFactor, qLabel, dLabel };
+    }
+
+    function changeDimension() {
+      state.dimension = document.getElementById('dimSelect').value;
+      if (state.dimension === '1D') {
+        state.charges.forEach(c => c.y = 0);
+        state.points.forEach(p => p.y = 0);
+      } else {
+        while (state.charges.length < 3) {
+          const nextId = state.charges.length + 1;
+          state.charges.push({ id: nextId, q: 2.0, x: nextId * 1.2, y: 1.5 });
+        }
+      }
+      renderEditors();
+      resetView();
+      recalculate();
+    }
+
+    function addCharge() {
+      const nextId = state.charges.length ? Math.max(...state.charges.map(c => c.id)) + 1 : 1;
+      let candidateX = 1.0 + state.charges.length * 0.9;
+      let candidateY = state.dimension === '1D' ? 0 : 1.0;
+      state.charges.push({ id: nextId, q: 3.0, x: parseFloat(candidateX.toFixed(2)), y: candidateY });
+      renderEditors();
+      recalculate();
+    }
+
+    function removeCharge(idx) {
+      const minCharges = state.dimension === '1D' ? 2 : 3;
+      if (state.charges.length <= minCharges) {
+        showValidation(`En modo ${state.dimension} se requieren al menos ${minCharges} cargas eléctricas.`);
+        return;
+      }
+      state.charges.splice(idx, 1);
+      if (state.targetIndex >= state.charges.length) {
+        state.targetIndex = 0;
+      }
+      renderEditors();
+      recalculate();
+    }
+
+    function addFieldPoint() {
+      const nextId = state.points.length ? Math.max(...state.points.map(p => p.id)) + 1 : 1;
+      state.points.push({
+        id: nextId,
+        x: parseFloat((0.8 + state.points.length * 0.7).toFixed(2)),
+        y: state.dimension === '1D' ? 0 : 1.2
+      });
+      renderEditors();
+      recalculate();
+    }
+
+    function removeFieldPoint(idx) {
+      if (state.points.length <= 3) {
+        showValidation('El sistema requiere evaluar el campo eléctrico en al menos 3 puntos (P₁, P₂, P₃).');
+        return;
+      }
+      state.points.splice(idx, 1);
+      renderEditors();
+      recalculate();
+    }
+
+    function updateChargeField(idx, field, val) {
+      const num = parseFloat(val);
+      if (Number.isNaN(num)) {
+        showValidation('Todos los valores de carga y posición deben ser numéricos.');
+        return;
+      }
+      state.charges[idx][field] = state.dimension === '1D' && field === 'y' ? 0 : num;
+      renderEditors();
+      recalculate();
+    }
+
+    function updatePointField(idx, field, val) {
+      const num = parseFloat(val);
+      if (Number.isNaN(num)) {
+        showValidation('Las coordenadas de los puntos de campo deben ser numéricas.');
+        return;
+      }
+      state.points[idx][field] = state.dimension === '1D' && field === 'y' ? 0 : num;
+      recalculate();
+    }
+
+    function renderEditors() {
+      const { qLabel, dLabel } = getUnitFactors();
+      const is1D = state.dimension === '1D';
+
+      // Target selector
+      const targetSel = document.getElementById('targetChargeSelect');
+      const prevTarget = parseInt(targetSel.value || state.targetIndex, 10);
+      targetSel.innerHTML = '';
+      state.charges.forEach((c, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        const signStr = c.q > 0 ? `+${c.q}` : `${c.q}`;
+        opt.textContent = `q${idx + 1} (${signStr} ${qLabel})`;
+        targetSel.appendChild(opt);
+      });
+      state.targetIndex = prevTarget < state.charges.length ? prevTarget : 0;
+      targetSel.value = state.targetIndex;
+
+      // Charges list
+      const cList = document.getElementById('chargesList');
+      cList.innerHTML = '';
+      state.charges.forEach((c, idx) => {
+        const item = document.createElement('div');
+        item.className = 'entity-item' + (idx === state.targetIndex ? ' target-highlight' : '');
+        const badgeCls = c.q > 0 ? 'badge-pos' : (c.q < 0 ? 'badge-neg' : 'badge-zero');
+        item.innerHTML = `
+          <div class="badge-circle ${badgeCls}">q<sub>${idx + 1}</sub></div>
+          <div class="entity-inputs ${is1D ? 'mode-1d' : ''}">
+            <div class="mini-field">
+              <span>Carga (${qLabel})</span>
+              <input type="number" step="0.5" value="${c.q}" onchange="updateChargeField(${idx}, 'q', this.value)">
+            </div>
+            <div class="mini-field">
+              <span>x (${dLabel})</span>
+              <input type="number" step="0.2" value="${c.x}" onchange="updateChargeField(${idx}, 'x', this.value)">
+            </div>
+            ${is1D ? '' : `
+            <div class="mini-field">
+              <span>y (${dLabel})</span>
+              <input type="number" step="0.2" value="${c.y}" onchange="updateChargeField(${idx}, 'y', this.value)">
+            </div>`}
+          </div>
+          <button class="btn-danger-soft" title="Eliminar carga" onclick="removeCharge(${idx})">Quitar</button>
+        `;
+        cList.appendChild(item);
+      });
+
+      // Points list
+      const pList = document.getElementById('pointsList');
+      pList.innerHTML = '';
+      state.points.forEach((p, idx) => {
+        const item = document.createElement('div');
+        item.className = 'entity-item';
+        item.innerHTML = `
+          <div class="badge-circle badge-pt">P<sub>${idx + 1}</sub></div>
+          <div class="entity-inputs ${is1D ? 'mode-1d' : ''}">
+            <div class="mini-field">
+              <span>x (${dLabel})</span>
+              <input type="number" step="0.2" value="${p.x}" onchange="updatePointField(${idx}, 'x', this.value)">
+            </div>
+            ${is1D ? '' : `
+            <div class="mini-field">
+              <span>y (${dLabel})</span>
+              <input type="number" step="0.2" value="${p.y}" onchange="updatePointField(${idx}, 'y', this.value)">
+            </div>`}
+          </div>
+          <button class="btn-danger-soft" title="Eliminar punto" onclick="removeFieldPoint(${idx})">Quitar</button>
+        `;
+        pList.appendChild(item);
+      });
+    }
+
+    function formatSci(val, unit = '') {
+      if (Math.abs(val) === 0) return `0.00 ${unit}`.trim();
+      const abs = Math.abs(val);
+      if (abs >= 0.01 && abs < 10000) {
+        return `${val.toFixed(4)} ${unit}`.trim();
+      }
+      return `${val.toExponential(3)} ${unit}`.trim();
+    }
+
+    function validateSystem(chargesSI, pointsSI) {
+      const minC = state.dimension === '1D' ? 2 : 3;
+      if (chargesSI.length < minC) {
+        return `Se necesitan al menos ${minC} cargas en modo ${state.dimension}.`;
+      }
+      if (pointsSI.length < 3) {
+        return 'Debes definir al menos 3 puntos de evaluación de campo eléctrico.';
+      }
+      for (let i = 0; i < chargesSI.length; i++) {
+        if (Number.isNaN(chargesSI[i].q) || Number.isNaN(chargesSI[i].x) || Number.isNaN(chargesSI[i].y)) {
+          return 'Existen entradas no numéricas en las cargas.';
+        }
+        for (let j = i + 1; j < chargesSI.length; j++) {
+          const dist = Math.hypot(chargesSI[i].x - chargesSI[j].x, chargesSI[i].y - chargesSI[j].y);
+          if (dist < 1e-6) {
+            return `Conflicto de posición: las cargas q${i + 1} y q${j + 1} ocupan la misma coordenada.`;
+          }
+        }
+      }
+      for (let k = 0; k < pointsSI.length; k++) {
+        if (Number.isNaN(pointsSI[k].x) || Number.isNaN(pointsSI[k].y)) {
+          return 'Existen coordenadas no numéricas en los puntos de campo.';
+        }
+        for (let i = 0; i < chargesSI.length; i++) {
+          const dist = Math.hypot(pointsSI[k].x - chargesSI[i].x, pointsSI[k].y - chargesSI[i].y);
+          if (dist < 1e-6) {
+            return `Singularidad evitada: el punto P${k + 1} coincide con la posición de la carga q${i + 1} (r = 0).`;
+          }
+        }
+      }
+      return null;
+    }
+
+    function computePhysics() {
+      const { qFactor, dFactor } = getUnitFactors();
+      state.targetIndex = parseInt(document.getElementById('targetChargeSelect').value || 0, 10);
+
+      const chargesSI = state.charges.map((c, idx) => ({
+        idx,
+        id: idx + 1,
+        q: c.q * qFactor,
+        x: c.x * dFactor,
+        y: state.dimension === '1D' ? 0 : c.y * dFactor
+      }));
+
+      const pointsSI = state.points.map((p, idx) => ({
+        idx,
+        id: idx + 1,
+        x: p.x * dFactor,
+        y: state.dimension === '1D' ? 0 : p.y * dFactor
+      }));
+
+      const err = validateSystem(chargesSI, pointsSI);
+      showValidation(err);
+      if (err) return null;
+
+      const target = chargesSI[state.targetIndex];
+      const individualForces = [];
+      let netFx = 0;
+      let netFy = 0;
+      let extEx = 0;
+      let extEy = 0;
+
+      chargesSI.forEach((src, idx) => {
+        if (idx === state.targetIndex) return; // Never compute self-force
+        const dx = target.x - src.x;
+        const dy = target.y - src.y;
+        const r = Math.hypot(dx, dy);
+        const ux = dx / r;
+        const uy = dy / r;
+
+        // Signed force along unit vector from src to target: F_vec = k * q_src * q_target / r^2 * u_hat
+        const signedFactor = (K_COULOMB * src.q * target.q) / (r * r);
+        const fx = signedFactor * ux;
+        const fy = state.dimension === '1D' ? 0 : signedFactor * uy;
+        const fMag = Math.hypot(fx, fy);
+
+        const eFactor = (K_COULOMB * src.q) / (r * r);
+        extEx += eFactor * ux;
+        extEy += state.dimension === '1D' ? 0 : eFactor * uy;
+
+        netFx += fx;
+        netFy += fy;
+
+        const product = src.q * target.q;
+        const type = product > 0 ? 'Repulsiva' : (product < 0 ? 'Atractiva' : 'Nula');
+
+        individualForces.push({
+          srcId: src.id,
+          type,
+          r,
+          fMag,
+          fx,
+          fy
+        });
+      });
+
+      const netFmag = Math.hypot(netFx, netFy);
+      const netAngle = (Math.atan2(netFy, netFx) * 180) / Math.PI;
+
+      const fieldResults = pointsSI.map(pt => {
+        let ex = 0;
+        let ey = 0;
+        chargesSI.forEach(src => {
+          const dx = pt.x - src.x;
+          const dy = pt.y - src.y;
+          const r = Math.hypot(dx, dy);
+          const eMag = (K_COULOMB * src.q) / (r * r);
+          ex += eMag * (dx / r);
+          ey += state.dimension === '1D' ? 0 : eMag * (dy / r);
+        });
+        const mag = Math.hypot(ex, ey);
+        const angle = (Math.atan2(ey, ex) * 180) / Math.PI;
+        return { id: pt.id, x: pt.x, y: pt.y, ex, ey, mag, angle };
+      });
+
+      return {
+        chargesSI,
+        pointsSI,
+        target,
+        individualForces,
+        netFx,
+        netFy,
+        netFmag,
+        netAngle,
+        extEx,
+        extEy,
+        fieldResults
+      };
+    }
+
+    function recalculate() {
+      const data = computePhysics();
+      drawScene(data);
+      if (!data) return;
+
+      const is1D = state.dimension === '1D';
+      document.getElementById('targetSummaryTag').textContent = `Carga objetivo: q${data.target.id}`;
+      document.getElementById('kpiFmag').textContent = formatSci(data.netFmag, 'N');
+
+      if (is1D) {
+        const sense = data.netFx > 1e-15 ? 'Sentido: +x (Derecha)' : (data.netFx < -1e-15 ? 'Sentido: −x (Izquierda)' : 'Equilibrio (0 N)');
+        document.getElementById('kpiFdir').textContent = sense;
+        document.getElementById('kpiFcomp').textContent = `Fx = ${formatSci(data.netFx, 'N')}`;
+        document.getElementById('kpiSense').textContent = 'Movimiento unidimensional sobre eje x';
+      } else {
+        document.getElementById('kpiFdir').textContent = `Dirección: θ = ${data.netAngle.toFixed(2)}°`;
+        document.getElementById('kpiFcomp').textContent = `Fx = ${formatSci(data.netFx, 'N')} · Fy = ${formatSci(data.netFy, 'N')}`;
+        document.getElementById('kpiSense').textContent = `Vector resultante en plano xy`;
+      }
+
+      const verifyFx = data.target.q * data.extEx;
+      const verifyFy = data.target.q * data.extEy;
+      const verifyMag = Math.hypot(verifyFx, verifyFy);
+      document.getElementById('kpiVerify').textContent = formatSci(verifyMag, 'N');
+      document.getElementById('kpiEext').textContent = is1D
+        ? `Ex,ext = ${formatSci(data.extEx, 'N/C')}`
+        : `Eext = (${formatSci(data.extEx)}, ${formatSci(data.extEy)}) N/C`;
+
+      // Forces Table
+      document.getElementById('thFy').style.display = is1D ? 'none' : '';
+      const fBody = document.getElementById('forcesTableBody');
+      fBody.innerHTML = '';
+      data.individualForces.forEach(f => {
+        const tr = document.createElement('tr');
+        const tagCls = f.type === 'Repulsiva' ? 'tag-rep' : 'tag-att';
+        tr.innerHTML = `
+          <td><strong>q<sub>${f.srcId}</sub> → q<sub>${data.target.id}</sub></strong></td>
+          <td><span class="${tagCls}">${f.type}</span></td>
+          <td class="mono">${f.r.toFixed(3)}</td>
+          <td class="mono">${formatSci(f.fMag)}</td>
+          <td class="mono">${formatSci(f.fx)}</td>
+          ${is1D ? '' : `<td class="mono">${formatSci(f.fy)}</td>`}
+        `;
+        fBody.appendChild(tr);
+      });
+
+      const sumRow = document.createElement('tr');
+      sumRow.className = 'summary-row';
+      sumRow.innerHTML = `
+        <td colspan="3">Fuerza Neta Total (<span class="vec">F</span><sub>neta</sub>)</td>
+        <td class="mono">${formatSci(data.netFmag)}</td>
+        <td class="mono">${formatSci(data.netFx)}</td>
+        ${is1D ? '' : `<td class="mono">${formatSci(data.netFy)}</td>`}
+      `;
+      fBody.appendChild(sumRow);
+
+      // Fields Table
+      document.getElementById('thEy').style.display = is1D ? 'none' : '';
+      const eBody = document.getElementById('fieldsTableBody');
+      eBody.innerHTML = '';
+      data.fieldResults.forEach(p => {
+        const tr = document.createElement('tr');
+        const dirText = is1D
+          ? (p.ex > 1e-9 ? '+x (Derecha)' : (p.ex < -1e-9 ? '−x (Izquierda)' : 'Nulo'))
+          : `${p.angle.toFixed(2)}°`;
+        const posText = is1D ? `(${p.x.toFixed(2)})` : `(${p.x.toFixed(2)}, ${p.y.toFixed(2)})`;
+        tr.innerHTML = `
+          <td><strong>P<sub>${p.id}</sub></strong></td>
+          <td class="mono">${posText}</td>
+          <td class="mono">${formatSci(p.mag)}</td>
+          <td class="mono">${formatSci(p.ex)}</td>
+          ${is1D ? '' : `<td class="mono">${formatSci(p.ey)}</td>`}
+          <td>${dirText}</td>
+        `;
+        eBody.appendChild(tr);
+      });
+    }
+
+    // Coordinate Transforms
+    function worldToScreen(wx, wy) {
+      const cx = canvas.width / 2 + state.view.offsetX;
+      const cy = canvas.height / 2 + state.view.offsetY;
+      return {
+        x: cx + wx * state.view.scale,
+        y: cy - wy * state.view.scale
+      };
+    }
+
+    function screenToWorld(sx, sy) {
+      const cx = canvas.width / 2 + state.view.offsetX;
+      const cy = canvas.height / 2 + state.view.offsetY;
+      return {
+        x: (sx - cx) / state.view.scale,
+        y: (cy - sy) / state.view.scale
+      };
+    }
+
+    function resetView() {
+      state.view.scale = 58;
+      state.view.offsetX = 0;
+      state.view.offsetY = 0;
+      drawScene();
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width > 100) {
+        canvas.width = Math.round(rect.width);
+        canvas.height = 490;
+      }
+    }
+
+    // Electric field helper at world coordinates (wx, wy)
+    function evalFieldAt(wx, wy, chargesSI) {
+      let ex = 0;
+      let ey = 0;
+      for (let i = 0; i < chargesSI.length; i++) {
+        const dx = wx - chargesSI[i].x;
+        const dy = wy - chargesSI[i].y;
+        const r2 = dx * dx + dy * dy;
+        if (r2 < 1e-6) return { ex: 0, ey: 0, mag: 0, nearCharge: true };
+        const r = Math.sqrt(r2);
+        const e = (K_COULOMB * chargesSI[i].q) / r2;
+        ex += e * (dx / r);
+        ey += state.dimension === '1D' ? 0 : e * (dy / r);
+      }
+      return { ex, ey, mag: Math.hypot(ex, ey), nearCharge: false };
+    }
+
+    // Pastel Yellow-Cream to Periwinkle-Purple Temperature Heatmap
+    function drawTemperatureHeatmap(chargesSI) {
+      const step = 10;
+      const cols = Math.ceil(canvas.width / step);
+      const rows = Math.ceil(canvas.height / step);
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const sx = c * step + step / 2;
+          const sy = r * step + step / 2;
+          const w = screenToWorld(sx, sy);
+          const { mag } = evalFieldAt(w.x, w.y, chargesSI);
+
+          // Logarithmic normalization for smooth pastel transition
+          const logVal = Math.log10(mag + 1);
+          const t = Math.max(0, Math.min(1, (logVal - 1.8) / 4.2));
+
+          let red, green, blue;
+          if (t < 0.35) {
+            // Soft Butter Yellow (#FFF7CC) -> Warm Cream (#FFE4A3)
+            const u = t / 0.35;
+            red = 255;
+            green = Math.round(247 - u * 19);
+            blue = Math.round(204 - u * 41);
+          } else if (t < 0.7) {
+            // Warm Cream (#FFE4A3) -> Peach Fuzz (#FFD0BE)
+            const u = (t - 0.35) / 0.35;
+            red = 255;
+            green = Math.round(228 - u * 20);
+            blue = Math.round(163 + u * 27);
+          } else {
+            // Peach Fuzz (#FFD0BE) -> Soft Periwinkle Purple (#9E8CFF)
+            const u = (t - 0.7) / 0.3;
+            red = Math.round(255 - u * 97);
+            green = Math.round(208 - u * 68);
+            blue = Math.round(190 + u * 65);
+          }
+
+          ctx.fillStyle = `rgba(${red}, ${green}, ${blue}, 0.58)`;
+          ctx.fillRect(c * step, r * step, step, step);
+        }
+      }
+    }
+
+    // RK4 Field Line Integration
+    function traceFieldLine(startX, startY, dirSign, chargesSI) {
+      const pts = [{ x: startX, y: startY }];
+      let x = startX;
+      let y = startY;
+      const ds = 0.08;
+
+      for (let step = 0; step < 190; step++) {
+        const f1 = evalFieldAt(x, y, chargesSI);
+        if (f1.mag < 1e-2) break;
+        const k1x = dirSign * (f1.ex / f1.mag);
+        const k1y = dirSign * (f1.ey / f1.mag);
+
+        const f2 = evalFieldAt(x + 0.5 * ds * k1x, y + 0.5 * ds * k1y, chargesSI);
+        if (f2.mag < 1e-2) break;
+        const k2x = dirSign * (f2.ex / f2.mag);
+        const k2y = dirSign * (f2.ey / f2.mag);
+
+        const f3 = evalFieldAt(x + 0.5 * ds * k2x, y + 0.5 * ds * k2y, chargesSI);
+        if (f3.mag < 1e-2) break;
+        const k3x = dirSign * (f3.ex / f3.mag);
+        const k3y = dirSign * (f3.ey / f3.mag);
+
+        const f4 = evalFieldAt(x + ds * k3x, y + ds * k3y, chargesSI);
+        if (f4.mag < 1e-2) break;
+        const k4x = dirSign * (f4.ex / f4.mag);
+        const k4y = dirSign * (f4.ey / f4.mag);
+
+        x += (ds / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+        y += (ds / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
+
+        pts.push({ x, y });
+
+        // Stop if hitting another charge or far outside bounds
+        let hit = false;
+        for (let c of chargesSI) {
+          if (Math.hypot(x - c.x, y - c.y) < 0.22) {
+            hit = true;
+            break;
+          }
+        }
+        if (hit || Math.abs(x) > 16 || Math.abs(y) > 12) break;
+      }
+      return pts;
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, width = 2.6, headLen = 10) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 3) return;
+      const angle = Math.atan2(dy, dx);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 7), y2 - headLen * Math.sin(angle - Math.PI / 7));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 7), y2 - headLen * Math.sin(angle + Math.PI / 7));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawScene(cachedData = null) {
+      const data = cachedData || computePhysics();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#FFFDF8';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (!data) return;
+
+      const showHeatmap = document.getElementById('toggleHeatmap').checked;
+      const showFieldLines = document.getElementById('toggleFieldLines').checked;
+      const showForces = document.getElementById('toggleForces').checked;
+      const showPointVectors = document.getElementById('togglePointVectors').checked;
+      const showGridVectors = document.getElementById('toggleGridVectors').checked;
+
+      // 1. Heatmap
+      if (showHeatmap) {
+        drawTemperatureHeatmap(data.chargesSI);
+      }
+
+      // 2. Cartesian Grid & Axes
+      const origin = worldToScreen(0, 0);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(123, 117, 201, 0.16)';
+      ctx.lineWidth = 1;
+
+      const topLeft = screenToWorld(0, 0);
+      const botRight = screenToWorld(canvas.width, canvas.height);
+      const minX = Math.floor(topLeft.x);
+      const maxX = Math.ceil(botRight.x);
+      const minY = Math.floor(botRight.y);
+      const maxY = Math.ceil(topLeft.y);
+
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#7F7AA3';
+
+      for (let gx = minX; gx <= maxX; gx++) {
+        const s = worldToScreen(gx, 0);
+        ctx.beginPath();
+        ctx.moveTo(s.x, 0);
+        ctx.lineTo(s.x, canvas.height);
+        ctx.stroke();
+        if (gx !== 0) {
+          ctx.fillText(`${gx}m`, s.x + 3, Math.min(Math.max(origin.y + 14, 14), canvas.height - 6));
+        }
+      }
+
+      if (state.dimension === '2D') {
+        for (let gy = minY; gy <= maxY; gy++) {
+          const s = worldToScreen(0, gy);
+          ctx.beginPath();
+          ctx.moveTo(0, s.y);
+          ctx.lineTo(canvas.width, s.y);
+          ctx.stroke();
+          if (gy !== 0) {
+            ctx.fillText(`${gy}m`, Math.min(Math.max(origin.x + 6, 6), canvas.width - 32), s.y - 4);
+          }
+        }
+      }
+
+      // Main Axes
+      ctx.strokeStyle = 'rgba(94, 89, 130, 0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, origin.y);
+      ctx.lineTo(canvas.width, origin.y);
+      ctx.stroke();
+      ctx.fillText('x (m)', canvas.width - 38, origin.y - 8);
+
+      if (state.dimension === '2D') {
+        ctx.beginPath();
+        ctx.moveTo(origin.x, 0);
+        ctx.lineTo(origin.x, canvas.height);
+        ctx.stroke();
+        ctx.fillText('y (m)', origin.x + 8, 16);
+      }
+      ctx.restore();
+
+      // 3. Vector Grid Overlay
+      if (showGridVectors) {
+        for (let gx = minX; gx <= maxX; gx += 1) {
+          const yStart = state.dimension === '1D' ? 0 : minY;
+          const yEnd = state.dimension === '1D' ? 0 : maxY;
+          for (let gy = yStart; gy <= yEnd; gy += 1) {
+            const ef = evalFieldAt(gx, gy, data.chargesSI);
+            if (ef.mag > 1e-2 && !ef.nearCharge) {
+              const s = worldToScreen(gx, gy);
+              const ux = ef.ex / ef.mag;
+              const uy = ef.ey / ef.mag;
+              drawArrow(s.x, s.y, s.x + ux * 20, s.y - uy * 20, 'rgba(123, 117, 201, 0.52)', 1.5, 6);
+            }
+          }
+        }
+      }
+
+      // 4. RK4 Field Lines
+      if (showFieldLines) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(123, 117, 201, 0.48)';
+        ctx.lineWidth = 1.5;
+
+        const sources = data.chargesSI.filter(c => Math.abs(c.q) > 0);
+        sources.forEach(c => {
+          const dirSign = c.q > 0 ? 1 : -1;
+          const nLines = state.dimension === '1D' ? 2 : 12;
+          for (let i = 0; i < nLines; i++) {
+            const angle = (2 * Math.PI * i) / nLines;
+            const sx = c.x + 0.25 * Math.cos(angle);
+            const sy = state.dimension === '1D' ? 0 : c.y + 0.25 * Math.sin(angle);
+            const pts = traceFieldLine(sx, sy, dirSign, data.chargesSI);
+            if (pts.length > 2) {
+              ctx.beginPath();
+              const p0 = worldToScreen(pts[0].x, pts[0].y);
+              ctx.moveTo(p0.x, p0.y);
+              for (let k = 1; k < pts.length; k++) {
+                const pk = worldToScreen(pts[k].x, pts[k].y);
+                ctx.lineTo(pk.x, pk.y);
+              }
+              ctx.stroke();
+
+              // Mid-line directional arrow
+              const mid = Math.floor(pts.length * 0.45);
+              if (pts[mid + 1]) {
+                const m1 = worldToScreen(pts[mid].x, pts[mid].y);
+                const m2 = worldToScreen(pts[mid + 1].x, pts[mid + 1].y);
+                drawArrow(m1.x, m1.y, m2.x, m2.y, 'rgba(123, 117, 201, 0.72)', 1.4, 6);
+              }
+            }
+          }
+        });
+        ctx.restore();
+      }
+
+      // 5. Electric Field Vectors at Evaluation Points Pk
+      if (showPointVectors) {
+        data.fieldResults.forEach(pt => {
+          const s = worldToScreen(pt.x, pt.y);
+          if (pt.mag > 1e-6) {
+            const len = Math.min(82, Math.max(30, 18 * Math.log10(pt.mag + 10)));
+            const ux = pt.ex / pt.mag;
+            const uy = pt.ey / pt.mag;
+            drawArrow(s.x, s.y, s.x + ux * len, s.y - uy * len, '#8468E8', 2.6, 9);
+          }
+          // Draw Point Marker
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#8468E8';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.stroke();
+
+          ctx.font = '700 12px "Quicksand", sans-serif';
+          ctx.fillStyle = '#533AB7';
+          ctx.fillText(`P${pt.id}`, s.x + 9, s.y - 8);
+          ctx.restore();
+        });
+      }
+
+      // 6. Force Vectors on Target Charge
+      if (showForces) {
+        const tScreen = worldToScreen(data.target.x, data.target.y);
+        const maxF = Math.max(data.netFmag, ...data.individualForces.map(f => f.fMag), 1e-12);
+
+        data.individualForces.forEach(f => {
+          if (f.fMag < 1e-14) return;
+          const len = Math.max(26, (f.fMag / maxF) * 95);
+          const ux = f.fx / f.fMag;
+          const uy = f.fy / f.fMag;
+          drawArrow(tScreen.x, tScreen.y, tScreen.x + ux * len, tScreen.y - uy * len, '#D4883A', 2.4, 8);
+        });
+
+        if (data.netFmag > 1e-14) {
+          const netLen = Math.max(34, (data.netFmag / maxF) * 110);
+          const ux = data.netFx / data.netFmag;
+          const uy = data.netFy / data.netFmag;
+          drawArrow(tScreen.x, tScreen.y, tScreen.x + ux * netLen, tScreen.y - uy * netLen, '#3D9970', 3.4, 11);
+        }
+      }
+
+      // 7. Charges
+      data.chargesSI.forEach((c, idx) => {
+        const s = worldToScreen(c.x, c.y);
+        const isTarget = idx === state.targetIndex;
+        ctx.save();
+
+        if (isTarget) {
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, 21, 0, Math.PI * 2);
+          ctx.strokeStyle = '#9381FF';
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([4, 3]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 15, 0, Math.PI * 2);
+        ctx.fillStyle = c.q > 0 ? '#E06D7A' : (c.q < 0 ? '#4B88C4' : '#9E9BB8');
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 14px "Quicksand", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(c.q > 0 ? '+' : (c.q < 0 ? '−' : '0'), s.x, s.y + 0.5);
+
+        ctx.fillStyle = '#343054';
+        ctx.font = '700 12px "Quicksand", sans-serif';
+        ctx.fillText(`q${c.id}`, s.x, s.y - 24);
+        ctx.restore();
+      });
+    }
+
+    // Mouse Dragging for Charges and Field Points
+    canvas.addEventListener('mousedown', e => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const { dFactor } = getUnitFactors();
+
+      for (let i = 0; i < state.charges.length; i++) {
+        const s = worldToScreen(state.charges[i].x * dFactor, state.charges[i].y * dFactor);
+        if (Math.hypot(sx - s.x, sy - s.y) < 18) {
+          state.dragging = { type: 'charge', index: i };
+          return;
+        }
+      }
+      for (let k = 0; k < state.points.length; k++) {
+        const s = worldToScreen(state.points[k].x * dFactor, state.points[k].y * dFactor);
+        if (Math.hypot(sx - s.x, sy - s.y) < 15) {
+          state.dragging = { type: 'point', index: k };
+          return;
+        }
+      }
+    });
+
+    canvas.addEventListener('mousemove', e => {
+      if (!state.dragging) return;
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const w = screenToWorld(sx, sy);
+      const { dFactor } = getUnitFactors();
+
+      const newX = parseFloat((w.x / dFactor).toFixed(2));
+      const newY = state.dimension === '1D' ? 0 : parseFloat((w.y / dFactor).toFixed(2));
+
+      if (state.dragging.type === 'charge') {
+        state.charges[state.dragging.index].x = newX;
+        state.charges[state.dragging.index].y = newY;
+      } else {
+        state.points[state.dragging.index].x = newX;
+        state.points[state.dragging.index].y = newY;
+      }
+      renderEditors();
+      recalculate();
+    });
+
+    window.addEventListener('mouseup', () => {
+      state.dragging = null;
+    });
+
+    // Presets
+    function loadPreset(num) {
+      document.getElementById('chargeUnitSelect').value = '1e-6';
+      document.getElementById('distUnitSelect').value = '1';
+
+      if (num === 1) {
+        state.dimension = '1D';
+        document.getElementById('dimSelect').value = '1D';
+        state.charges = [
+          { id: 1, q: 4.0, x: 0.0, y: 0.0 },
+          { id: 2, q: -6.0, x: 2.0, y: 0.0 },
+          { id: 3, q: 3.0, x: 5.0, y: 0.0 }
+        ];
+        state.points = [
+          { id: 1, x: 1.0, y: 0.0 },
+          { id: 2, x: 3.5, y: 0.0 },
+          { id: 3, x: -1.5, y: 0.0 }
+        ];
+        state.targetIndex = 1;
+      } else if (num === 2) {
+        state.dimension = '2D';
+        document.getElementById('dimSelect').value = '2D';
+        state.charges = [
+          { id: 1, q: 5.0, x: 0.0, y: 0.0 },
+          { id: 2, q: -4.0, x: 3.0, y: 0.0 },
+          { id: 3, q: 2.0, x: 0.0, y: 4.0 }
+        ];
+        state.points = [
+          { id: 1, x: 1.5, y: 2.0 },
+          { id: 2, x: 3.0, y: 4.0 },
+          { id: 3, x: -1.5, y: 1.5 }
+        ];
+        state.targetIndex = 2;
+      } else if (num === 3) {
+        state.dimension = '2D';
+        document.getElementById('dimSelect').value = '2D';
+        state.charges = [
+          { id: 1, q: 4.0, x: -2.0, y: 0.0 },
+          { id: 2, q: -4.0, x: 2.0, y: 0.0 },
+          { id: 3, q: 1.0, x: 0.0, y: 3.0 }
+        ];
+        state.points = [
+          { id: 1, x: 0.0, y: 0.0 },
+          { id: 2, x: 0.0, y: 1.5 },
+          { id: 3, x: 4.0, y: 0.0 }
+        ];
+        state.targetIndex = 2;
+      }
+
+      renderEditors();
+      document.getElementById('targetChargeSelect').value = state.targetIndex;
+      resetView();
+      recalculate();
+    }
+
+    function loadPresetAndGo(num) {
+      loadPreset(num);
+      document.querySelector('.nav-tab[data-tab="simulador"]').click();
+    }
+
+    function exportPNG() {
+      const link = document.createElement('a');
+      link.download = `evidencia_simulador_${state.dimension.toLowerCase()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // Educational Sign Interaction SVG Demo
+    function setSignDemo(mode) {
+      const svg = document.getElementById('signDemoSvg');
+      const cap = document.getElementById('signDemoCaption');
+      if (mode === '++') {
+        svg.innerHTML = `
+          <line x1="55" y1="62" x2="125" y2="62" stroke="#D4883A" stroke-width="3"/>
+          <polygon points="55,62 67,56 67,68" fill="#D4883A"/>
+          <line x1="295" y1="62" x2="365" y2="62" stroke="#D4883A" stroke-width="3"/>
+          <polygon points="365,62 353,56 353,68" fill="#D4883A"/>
+          <circle cx="145" cy="62" r="20" fill="#E06D7A"/>
+          <text x="145" y="67" text-anchor="middle" fill="#fff" font-weight="700" font-size="16">+q₁</text>
+          <circle cx="275" cy="62" r="20" fill="#E06D7A"/>
+          <text x="275" y="67" text-anchor="middle" fill="#fff" font-weight="700" font-size="16">+q₂</text>
+        `;
+        cap.textContent = 'Cargas positivas (+ / +): se repelen mutuamente hacia afuera.';
+      } else if (mode === '--') {
+        svg.innerHTML = `
+          <line x1="55" y1="62" x2="125" y2="62" stroke="#D4883A" stroke-width="3"/>
+          <polygon points="55,62 67,56 67,68" fill="#D4883A"/>
+          <line x1="295" y1="62" x2="365" y2="62" stroke="#D4883A" stroke-width="3"/>
+          <polygon points="365,62 353,56 353,68" fill="#D4883A"/>
+          <circle cx="145" cy="62" r="20" fill="#4B88C4"/>
+          <text x="145" y="67" text-anchor="middle" fill="#fff" font-weight="700" font-size="16">−q₁</text>
+          <circle cx="275" cy="62" r="20" fill="#4B88C4"/>
+          <text x="275" y="67" text-anchor="middle" fill="#fff" font-weight="700" font-size="16">−q₂</text>
+        `;
+        cap.textContent = 'Cargas negativas (− / −): también presentan repulsión mutua.';
+      } else {
+        svg.innerHTML = `
+          <line x1="168" y1="62" x2="202" y2="62" stroke="#3D9970" stroke-width="3"/>
+          <polygon points="202,62 190,56 190,68" fill="#3D9970"/>
+          <line x1="252" y1="62" x2="218" y2="62" stroke="#3D9970" stroke-width="3"/>
+          <polygon points="218,62 230,56 230,68" fill="#3D9970"/>
+          <circle cx="145" cy="62" r="20" fill="#E06D7A"/>
+          <text x="145" y="67" text-anchor="middle" fill="#fff" font-weight="700" font-size="16">+q₁</text>
+          <circle cx="275" cy="62" r="20" fill="#4B88C4"/>
+          <text x="275" y="67" text-anchor="middle" fill="#fff" font-weight="700" font-size="16">−q₂</text>
+        `;
+        cap.textContent = 'Cargas de signo opuesto (+ / −): se atraen entre sí.';
+      }
+    }
+
+    // Initialize App
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      drawScene();
+    });
+
+    setSignDemo('+-');
+    renderEditors();
+    resizeCanvas();
+    recalculate();
+  </script>
+</body>
+</html>

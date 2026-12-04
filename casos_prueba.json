@@ -1,0 +1,147 @@
+{
+  "proyecto": "ElectroLab Pastel - Simulador de Cargas, Fuerzas y Campo Eléctrico",
+  "constante_coulomb_SI": 8990000000.0,
+  "casos_de_prueba": [
+    {
+      "caso": 1,
+      "titulo": "Una dimensión (1D) sobre el eje x",
+      "dimension": "1D",
+      "unidades": {
+        "carga": "uC",
+        "posicion": "m"
+      },
+      "carga_objetivo": "q2",
+      "cargas": [
+        {
+          "id": "q1",
+          "valor": 4.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": "q2",
+          "valor": -6.0,
+          "x": 2.0,
+          "y": 0.0
+        },
+        {
+          "id": "q3",
+          "valor": 3.0,
+          "x": 5.0,
+          "y": 0.0
+        }
+      ],
+      "puntos_campo": [
+        {
+          "id": "P1",
+          "x": 1.0,
+          "y": 0.0
+        },
+        {
+          "id": "P2",
+          "x": 3.5,
+          "y": 0.0
+        },
+        {
+          "id": "P3",
+          "x": -1.5,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "caso": 2,
+      "titulo": "Dos dimensiones (2D) - Configuración triangular",
+      "dimension": "2D",
+      "unidades": {
+        "carga": "uC",
+        "posicion": "m"
+      },
+      "carga_objetivo": "q3",
+      "cargas": [
+        {
+          "id": "q1",
+          "valor": 5.0,
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": "q2",
+          "valor": -4.0,
+          "x": 3.0,
+          "y": 0.0
+        },
+        {
+          "id": "q3",
+          "valor": 2.0,
+          "x": 0.0,
+          "y": 4.0
+        }
+      ],
+      "puntos_campo": [
+        {
+          "id": "P1",
+          "x": 1.5,
+          "y": 2.0
+        },
+        {
+          "id": "P2",
+          "x": 3.0,
+          "y": 4.0
+        },
+        {
+          "id": "P3",
+          "x": -1.5,
+          "y": 1.5
+        }
+      ]
+    },
+    {
+      "caso": 3,
+      "titulo": "Campo eléctrico en 3 puntos (Dipolo + carga de prueba)",
+      "dimension": "2D",
+      "unidades": {
+        "carga": "uC",
+        "posicion": "m"
+      },
+      "carga_objetivo": "q3",
+      "cargas": [
+        {
+          "id": "q1",
+          "valor": 4.0,
+          "x": -2.0,
+          "y": 0.0
+        },
+        {
+          "id": "q2",
+          "valor": -4.0,
+          "x": 2.0,
+          "y": 0.0
+        },
+        {
+          "id": "q3",
+          "valor": 1.0,
+          "x": 0.0,
+          "y": 3.0
+        }
+      ],
+      "puntos_campo": [
+        {
+          "id": "P1",
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": "P2",
+          "x": 0.0,
+          "y": 1.5
+        },
+        {
+          "id": "P3",
+          "x": 4.0,
+          "y": 0.0
+        }
+      ]
+    }
+  ]
+}
