@@ -31,7 +31,7 @@ El proyecto está construido con tecnologías web estándar de ejecución nativa
 ## 3. Instrucciones de Instalación y Ejecución
 
 ### Opción A: Ejecución local directa (sin instalación)
-1. Descarga y descomprime la carpeta del proyecto (o clona el repositorio con `git clone <URL_DEL_REPOSITORIO>`).
+1. Descarga y descomprime la carpeta del proyecto (o clona el repositorio con `git clone <https://github.com/bengibee/simulador-electromagnetismo/tree/main>`).
 2. Ubica el archivo principal **`index.html`**.
 3. Haz doble clic sobre **`index.html`** para abrirlo en cualquier navegador moderno (Google Chrome, Microsoft Edge, Firefox o Safari).
 
