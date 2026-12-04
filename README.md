@@ -3,7 +3,6 @@
 **Asignatura:** Mecánica y Electromagnetismo (Proyecto Final — Tercer Parcial)  
 **Integrantes:** Villaurrutia Gil Raiza, Juarez Hernandez Aldo Alejandro  
 **Grupo:** 2CM3
-**
 ---
 
 ## Link: https://sites.google.com/view/simulado-de-cargas/full-page-embed
